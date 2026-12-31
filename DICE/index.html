@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一骰定生死</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header id="app-header">
+      <p class="title-eyebrow"><span class="eyebrow-line"></span>七職業擲骰對戰<span class="eyebrow-line"></span></p>
+      <h1><span class="t-gold">一骰</span><span class="t-mid">定</span><span class="t-red">生死</span><span class="title-seal" aria-hidden="true">命運<br>之骰</span></h1>
+      <p class="title-sub">輪流擲骰，用職業技能把對方 <strong>HP 降至 0</strong>。</p>
+    </header>
+
+    <section id="menu" class="menu" aria-label="主選單">
+      <button id="menu-gear-btn" class="gear-btn menu-gear-btn" type="button" aria-label="設定：音量、音效開關、戰鬥速度、新手教學與規則說明" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2A3.8 3.8 0 1 0 12 15.8 3.8 3.8 0 0 0 12 8.2Zm9 5.1-2.1.8a7.4 7.4 0 0 1-.7 1.7l.9 2-2.5 2.5-2-1a7.4 7.4 0 0 1-1.7.7l-.8 2.1H8.9L8.1 20a7.4 7.4 0 0 1-1.7-.7l-2 1-2.5-2.5.9-2a7.4 7.4 0 0 1-.7-1.7L0 13.3v-2.6l2.1-.8c.17-.6.4-1.16.7-1.7l-.9-2L4.4 3.7l2 1c.54-.3 1.1-.53 1.7-.7L8.9 2h6.2l.8 2.1c.6.17 1.16.4 1.7.7l2-1 2.5 2.5-.9 2c.3.54.53 1.1.7 1.7l2.1.8v2.6Z" transform="translate(1.5 1) scale(.88)"/></svg>
+      </button>
+      <div id="menu-characters" class="menu-characters" aria-hidden="true"></div>
+      <div class="menu-buttons">
+        <button id="menu-pvp" class="menu-btn menu-pvp" type="button">
+          <span class="menu-btn-ghost" aria-hidden="true">VS</span>
+          <span class="menu-btn-main">
+            <strong>PVP</strong>
+            <span class="menu-btn-sub">同機雙人對戰</span>
+            <span class="menu-btn-tag">選角 · 抽獎機隨機角色</span>
+          </span>
+          <span class="menu-btn-arrow" aria-hidden="true">›</span>
+        </button>
+        <button id="menu-pve" class="menu-btn menu-pve" type="button">
+          <span class="menu-btn-ghost" aria-hidden="true">CPU</span>
+          <span class="menu-btn-main">
+            <strong>PVE</strong>
+            <span class="menu-btn-sub">挑戰電腦對手</span>
+            <span class="menu-btn-tag">選角或隨機角色・電腦低點自動重骰</span>
+          </span>
+          <span class="menu-btn-arrow" aria-hidden="true">›</span>
+        </button>
+        <button id="menu-adventure" class="menu-btn menu-adventure" type="button">
+          <span class="menu-btn-ghost menu-btn-ghost-zh" aria-hidden="true">闖關</span>
+          <span class="menu-btn-main">
+            <strong>闖關模式</strong>
+            <span class="menu-btn-sub">三關挑戰殭屍王</span>
+            <span class="menu-btn-tag">選角或隨機職業・每回合BUFF二選一</span>
+          </span>
+          <span class="menu-btn-arrow" aria-hidden="true">›</span>
+        </button>
+        <button id="menu-endless" class="menu-btn menu-endless" type="button">
+          <span class="menu-btn-ghost menu-btn-ghost-zh" aria-hidden="true">∞</span>
+          <span class="menu-btn-main">
+            <strong>無盡模式</strong>
+            <span class="menu-btn-sub">看你能撐到第幾關</span>
+            <span class="menu-btn-tag">自選或隨機角色・每回合三選一強化卡</span>
+          </span>
+          <span class="menu-btn-arrow" aria-hidden="true">›</span>
+        </button>
+        <button id="menu-guide" class="menu-btn menu-guide" type="button">
+          <span class="menu-btn-ghost menu-btn-ghost-zh" aria-hidden="true">職業</span>
+          <span class="menu-btn-main">
+            <strong>職業說明</strong>
+            <span class="menu-btn-sub">查看職業細節</span>
+            <span class="menu-btn-tag">HP · 被動 · 每一點的技能</span>
+          </span>
+          <span class="menu-btn-arrow" aria-hidden="true">›</span>
+        </button>
+      </div>
+    </section>
+
+    <div id="settings-overlay" class="settings-overlay" hidden>
+      <div class="settings-panel" role="dialog" aria-modal="true" aria-label="設定">
+        <div class="settings-head">
+          <h2>設定</h2>
+          <button id="settings-close-btn" class="settings-close-btn" type="button" aria-label="關閉設定">✕</button>
+        </div>
+        <div class="volume-rows">
+          <div class="volume-row" data-volume-row="music">
+            <span class="volume-label">音樂</span>
+            <input class="volume-slider" type="range" min="0" max="100" step="1" value="80" data-volume="music" aria-label="音樂音量">
+            <span class="volume-value" data-volume-value="music">80%</span>
+            <button class="audio-toggle" type="button" data-audio-toggle="music" aria-pressed="true" aria-label="音樂開關">開</button>
+          </div>
+          <div class="volume-row" data-volume-row="sfx">
+            <span class="volume-label">音效</span>
+            <input class="volume-slider" type="range" min="0" max="100" step="1" value="80" data-volume="sfx" aria-label="音效音量">
+            <span class="volume-value" data-volume-value="sfx">80%</span>
+            <button class="audio-toggle" type="button" data-audio-toggle="sfx" aria-pressed="true" aria-label="音效開關">開</button>
+          </div>
+        </div>
+        <div class="speed-row" role="group" aria-label="戰鬥速度">
+          <span class="speed-label">戰鬥速度</span>
+          <div class="speed-options">
+            <button class="speed-btn" type="button" data-battle-speed="1" aria-pressed="true" aria-label="戰鬥速度 1 倍">1×</button>
+            <button class="speed-btn" type="button" data-battle-speed="1.5" aria-pressed="false" aria-label="戰鬥速度 1.5 倍">1.5×</button>
+            <button class="speed-btn" type="button" data-battle-speed="2" aria-pressed="false" aria-label="戰鬥速度 2 倍">2×</button>
+            <button class="speed-btn" type="button" data-battle-speed="3" aria-pressed="false" aria-label="戰鬥速度 3 倍">3×</button>
+          </div>
+        </div>
+        <section class="settings-tutorial" aria-label="新手教學">
+        <h3 class="settings-rules-title">新手教學</h3>
+        <p class="settings-rules-hint">第一次玩看這裡，五步就上手。</p>
+        <ol class="tutorial-steps">
+          <li class="tutorial-step">
+            <span class="tutorial-num" aria-hidden="true">1</span>
+            <div class="tutorial-body">
+              <h4>選模式，開打</h4>
+              <p><strong>PVP</strong> 同機雙人輪流操作、<strong>PVE</strong> 打電腦（自己選角或隨機角色）、<strong>闖關</strong> 連打三關挑戰殭屍王、<strong>無盡</strong> 一關比一關強（闖關與無盡都可以自己選角或隨機抽職業，整輪固定；無盡每回合三選一張永久疊加的強化卡、過關自動進下一關）。開打前會先隨機抽<strong>擂台</strong>、再<strong>丟硬幣決定先攻</strong>，先攻者的名牌有金色「先攻」標記。</p>
+            </div>
+          </li>
+          <li class="tutorial-step">
+            <span class="tutorial-num" aria-hidden="true">2</span>
+            <div class="tutorial-body">
+              <h4>輪到你就擲骰</h4>
+              <p>點骰子或「擲骰」按鈕，<strong>點數決定傷害和技能</strong>：點數越大通常越強，擲到 <strong>6 點是大招</strong>。把對方 <strong>HP 打到 0</strong> 就獲勝。</p>
+            </div>
+          </li>
+          <li class="tutorial-step">
+            <span class="tutorial-num" aria-hidden="true">3</span>
+            <div class="tutorial-body">
+              <h4>不滿意可以重骰</h4>
+              <p>每局有 <strong>2 次重骰</strong>，擲完、攻擊前可以選「保留」或「重骰」，重骰會捨棄原本的點數。擲到 1、2 點這種小點數，通常值得重骰拚一次；剩餘次數看名牌。</p>
+            </div>
+          </li>
+          <li class="tutorial-step">
+            <span class="tutorial-num" aria-hidden="true">4</span>
+            <div class="tutorial-body">
+              <h4>看懂名牌</h4>
+              <p><strong>HP</strong> 是血量，<strong>SD</strong> 是藍色護盾——受傷時<strong>先扣 SD、再扣 HP</strong>。灼燒、中毒、眩暈等狀態也會顯示在名牌上。</p>
+            </div>
+          </li>
+          <li class="tutorial-step">
+            <span class="tutorial-num" aria-hidden="true">5</span>
+            <div class="tutorial-body">
+              <h4>注意擂台與毒圈</h4>
+              <p>每場的擂台有不同事件（毒霧扣血、閃電劈人、煙霧降命中、鑽石全場強化），回合牌下方有標籤。<strong>第 4 回合毒圈警告、第 5 回合結束開始雙方扣血</strong>，而且每回合倍增，<strong>刺客天生麗質也不免疫毒圈、照常扣血</strong>——拖太久會被毒圈收掉，速戰速決。</p>
+            </div>
+          </li>
+        </ol>
+        <p class="tutorial-tip">想看細節：往下翻<strong>規則與判定說明</strong>，點分類展開；每個職業的技能在主選單的<strong>職業說明</strong>。</p>
+        </section>
+        <section id="rules" class="settings-rules" aria-label="規則與判定說明">
+        <h3 class="settings-rules-title">規則與判定說明</h3>
+        <p class="settings-rules-hint">點分類標題展開／收起，想看哪一類再點開。</p>
+        <div class="rules-grid">
+          <details class="rules-group">
+            <summary>👥 PVP 模式</summary>
+            <ul>
+              <li><strong>同機對戰</strong>：P1、P2 用同一台裝置輪流操作。</li>
+              <li><strong>選角對戰</strong>由玩家自己選角色；<strong>隨機角色對戰</strong>按開始對戰後，抽獎機自動抽出雙方角色，抽完直接開打。</li>
+            </ul>
+          </details>
+          <details class="rules-group">
+            <summary>🤖 PVE 模式</summary>
+            <ul>
+              <li><strong>你的職業</strong>可以自己選，也可以選<strong>隨機角色</strong>：按開始挑戰後抽獎機會自動抽出你的職業、顯示抽到誰，再正式開打。</li>
+              <li><strong>電腦職業</strong>可以選隨機職業，或指定七職業中的一個（殭屍王不會出現在 PVE）。</li>
+              <li>同職業重賽會保留實際出戰的職業，包含隨機抽到的職業，不會重新抽。</li>
+            </ul>
+          </details>
+          <details class="rules-group">
+            <summary>🏰 闖關模式</summary>
+            <ul>
+              <li><strong>選角闖關</strong>自己挑一個職業、<strong>隨機闖關</strong>按開始後由抽獎機自動抽（都是七職業，殭屍王不能選），整輪固定不換；共三關，每關結束<strong>血量重置</strong>、滿血進下一關，重骰每關重置 2 次，丟硬幣先攻與毒圈照常。</li>
+              <li><strong>🎁 BUFF 二選一</strong>：每一關每一回合開始（雙方行動前）跳出兩張 BUFF 卡，選一張套用、另一張消失。兩張卡各自獨立抽：種類 <strong>+HP／+SD／+減傷／+傷害各 25%</strong>，再抽等級（灰／藍／紫／金，傷害的最高級是鑽石）。</li>
+              <li><strong>+HP</strong>：灰 +2（50%）、藍 +4（30%）、紫 +6（19%）、金 +20（1%），立即回復、不超過 HP 上限。<strong>+SD</strong> 數值與機率相同，立即獲得 SD。</li>
+              <li><strong>+減傷（一回合，可疊加）</strong>：灰 2%（60%）、藍 4%（30%）、紫 6%（9%）、金 30%（1%）。與冰盾、弓箭護體疊加，持續到下一次敵方攻擊判定後消失；敵方沒攻擊（眩暈／落空）會保留，之後再選減傷可繼續疊。減傷後傷害四捨五入、最低 1 點。</li>
+              <li><strong>+傷害（永久，可疊加）</strong>：灰 +0.5%（50%）、藍 +2%（30%）、紫 +5%（19.9%）、鑽石 +50%（0.1%）。所有傷害來源都乘上（四捨五入），整輪闖關累積、帶進下一關；重打本關回到進入本關時的數值，重新闖關歸零。名牌會顯示目前的傷害BUFF與減傷BUFF。</li>
+              <li><strong>第一關「簡單」</strong>：敵方隨機職業，丟硬幣決定先攻，正常強度。</li>
+              <li><strong>第二關「困難」</strong>：敵方隨機職業，丟硬幣決定先攻；敵方<strong>所有傷害 +10%</strong>（含骰子傷害、火槍、灼燒、毒箭、反甲）、<strong>HP +10%</strong>、<strong>只要獲得 SD 就 +50%</strong>（例：+10 SD → +15 SD、+1 SD → +2 SD、+5 SD → +8 SD），全部四捨五入。毒圈不是敵方傷害，不受 +10% 影響。</li>
+              <li><strong>第三關「夢魘」</strong>：專屬 Boss <strong>殭屍王</strong>（HP 120），丟硬幣決定先攻。殭屍王是遊戲 Boss，玩家不能使用，不會出現在 PVP 選角、抽獎機與 PVE。</li>
+              <li><strong>殭屍王唯一被動「重蹈覆轍」</strong>：每到他的回合有 50% 機率拿到一次重骰機會，可以累積，名牌會顯示重骰次數；電腦擲到 1～3 點會自動重骰。殭屍王沒有殭屍的復活。</li>
+              <li><strong>殭屍王傷害</strong>依點數為 2／3／5／10／15／20；1 點無技能，2～5 點「屍變」依點數回復 2／3／4／5 HP（不超過上限），6 點「破土迷霧」造成我方命中率 -60% 持續二回合（我方接下來兩次攻擊各有 60% 機率整次落空，名牌顯示迷霧狀態；攻擊被免傷時迷霧不生效）。</li>
+              <li>過關進入下一關；任一關落敗闖關結束，可重新闖關（回到闖關設定，可重新選角或改隨機）或回主選單。闖關中暫停選單可重打本關或重新闖關。</li>
+            </ul>
+          </details>
+          <details class="rules-group">
+            <summary>∞ 無盡模式</summary>
+            <ul>
+              <li><strong>自選角色</strong>自己挑一個職業、<strong>隨機角色</strong>按開始後由抽獎機自動抽（都是七職業，殭屍王不能選），整輪固定不換；一關接一關打下去，沒有終點，看你能撐到第幾關。</li>
+              <li><strong>敵方每關隨機職業，下一關 HP +20%／傷害 +20%</strong>：第 1 關 HP -50%／傷害 -50%，第 2 關 -30%／-30%，第 3 關 -10%／-10%，<strong>第 4 關起 +10%、+30%、+50%……無上限</strong>。敵方 HP 與所有傷害都乘上強度、四捨五入、最低 1 點；毒圈不是敵方傷害，不受強度影響。舞台上方會顯示目前關卡、敵方強度、你的傷害加成與 HP 上限。</li>
+              <li><strong>🃏 每回合三選一</strong>：每一關每一回合開始（雙方行動前）亮出三張卡，<strong>選一張套用、另外兩張消失</strong>，全部<strong>永久性、可疊加</strong>、整輪有效。三張卡各自獨立抽：四種各 25%（<strong>HP上限／傷害／+HP／+SD</strong>），再抽等級（灰／藍／紫／金／鑽石／彩虹），<strong>鑽石與彩虹卡有閃光特效</strong>。</li>
+              <li><strong>HP上限</strong>：灰 +20（30%）、藍 +40（30%）、紫 +60（20%）、鑽石 +80（10%）、彩虹 +100（10%）。上限與目前 HP 同步增加同等值，整輪保留。</li>
+              <li><strong>傷害</strong>：灰 +20%（30%）、藍 +40%（30%）、紫 +60%（20%）、鑽石 +80%（10%）、彩虹 +100%（10%）。<strong>自己造成的任何傷害都乘上累積加成</strong>（四捨五入、最低 1 點），整輪累積：點數傷害、法師火槍與灼燒、坦克反甲、弓箭手毒箭、賭徒出老千（被發現的自身 -5 是懲罰、不加成）全部適用；帽子戲法反彈的是已含加成的點數傷害、不重複計算。毒圈、毒霧／閃電擂台等環境傷害不是自己造成的，不加成；刺客免疫的傷害照樣免疫。名牌會顯示目前的傷害加成與 HP上限加成。</li>
+              <li><strong>+HP</strong>：灰 +10（40%）、藍 +20（30%）、紫 +40（20%）、金 +80（10%），立即回復、不超過 HP 上限。<strong>+SD</strong>：灰 +20（40%）、藍 +40（30%）、紫 +60（20%）、金 +80（10%），立即獲得 SD。</li>
+              <li><strong>過關自動進下一關</strong>：擊敗敵人後顯示過關提示（下一關敵方強度）就自動接下一關，不用按按鈕確認。<strong>HP 與 SD 跨關保留、不重置</strong>，選到的上限與傷害加成也全部帶著走；重骰每關重置 2 次，每關重抽擂台、丟硬幣決定先攻、毒圈照常（第 4 回合警告、第 5 回合結束開始扣）。狀態（灼燒、眩暈等）與殭屍復活每關重置；魔術師替身例外，見下一條。鑽石擂台的 HP 三倍只限該關，過關時依剩餘 HP 比例換算回基礎上限。</li>
+              <li><strong>🪄 無盡魔術師替身整輪只能用兩次</strong>：開局有 <strong>2 次</strong>替身次數；<strong>每關開始時</strong>若目前沒有替身且還有次數，召喚替身 <strong>HP 100</strong> 並扣 1 次；替身沒被打爆就<strong>帶著剩餘 HP 進下一關（不扣新次數、不回滿）</strong>；替身被打爆後本關不再召喚，<strong>下一關才召喚第二個</strong>；兩次用完且替身消失後，之後關卡不再有替身。名牌與舞台上方 HUD 會顯示替身 HP 與剩餘次數，用完顯示「替身已用盡」。PVP、PVE、闖關的魔術師替身不受影響（每場／每關重置 HP 100）；無盡的敵方魔術師每關照常有替身 HP 100。</li>
+              <li>戰敗（或與敵方同時倒下）無盡結束，結算到達關卡、擊敗敵人數與本輪選到的最高等級卡；<strong>最高關卡紀錄</strong>會存在這台裝置上，顯示在無盡模式設定畫面。暫停選單可重新開始無盡或回主選單。</li>
+            </ul>
+          </details>
+          <details class="rules-group">
+            <summary>🎲 基本玩法</summary>
+            <ul>
+              <li><strong>先攻後攻由丟硬幣決定</strong>：每場對戰開始前（同職業重賽也會重新丟）丟硬幣，50% 機率決定誰先攻、另一方後攻；先攻者的名牌會標示「先攻」。</li>
+              <li>兩位玩家輪流擲六面骰（1～6 點），依點數造成傷害並觸發職業技能。</li>
+              <li><strong>雙方各行動一次算 1 回合</strong>（先攻者先行動、後攻者行動完回合結束），戰鬥舞台上方會顯示目前回合數；眩暈跳過也算行動完畢。</li>
+              <li>將對方 HP 降至 0 的一方獲勝；雙方同時倒下為平手。</li>
+              <li><strong>戰鬥速度</strong>：齒輪設定裡可選 <strong>1×／1.5×／2×／3×</strong>，提示字、擲骰、攻擊動畫與丟硬幣都會一起加速；主畫面齒輪與戰鬥中齒輪是同一組設定，戰鬥中改了繼續遊戲立刻生效。</li>
+            </ul>
+          </details>
+          <details class="rules-group">
+            <summary>🏟️ 擂台</summary>
+            <ul>
+              <li>每場對戰開打前會<strong>隨機決定擂台</strong>（PVP、PVE、闖關與無盡每一關、同職業重賽都重新抽），先公布擂台、再丟硬幣決定先攻；舞台外觀與回合牌下方標籤會顯示目前擂台。</li>
+              <li><strong>🏟️ 經典擂台（50%）</strong>：就是原本的外觀，無事件，照常對戰。</li>
+              <li><strong>☠ 毒霧擂台（15%）</strong>：<strong>每回合結束</strong>（雙方都行動完）雙方各受 <strong>2 點毒傷害</strong>，直接扣 HP，無視 SD、免傷、減傷；<strong>刺客天生麗質免疫毒霧</strong>，只扣另一方（雙方都是刺客則都不扣）。和毒圈一樣逐滴同時結算，一方先歸零或殭屍復活時剩餘毒傷不扣。<strong>第 5 回合起毒圈照常執行</strong>，毒霧先結算、毒圈再結算；毒圈刺客不免疫、照常扣血。</li>
+              <li><strong>⚡ 閃電擂台（15%）</strong>：<strong>輪到自己擲骰時</strong>（按下擲骰／電腦回合開始，重骰不重複判定；被眩暈跳過回合不判定）有 <strong>20% 機率被閃電擊中 -3 HP</strong>，直接扣 HP，無視 SD、免傷、減傷；<strong>刺客天生麗質免疫閃電</strong>，被劈中也不扣血。殭屍被劈到歸零會照常復活並繼續擲骰；直接倒下則對方獲勝。</li>
+              <li><strong>🌫️ 煙霧擂台（15%）</strong>：<strong>雙方命中率 -20%</strong>，每次攻擊有 20% 機率整次落空，技能、傷害與自身增益都不生效，也不消耗對方防禦狀態；與煙霧箭、破土迷霧分別判定。</li>
+              <li><strong>💎 鑽石擂台（5%）</strong>：雙方 <strong>HP +200%</strong>（變為 3 倍）、<strong>傷害 +100%</strong>（變為 2 倍，含骰子傷害、火槍、灼燒、毒箭、反甲；弓箭手暴擊在此之上再乘）、<strong>獲得 SD +50%</strong>（四捨五入）。與困難強化、闖關 BUFF 疊加計算；殭屍復活仍為 10 HP，回復量與毒圈傷害不變。</li>
+            </ul>
+          </details>
+          <details class="rules-group">
+            <summary>🔁 重骰</summary>
+            <ul>
+              <li>每位玩家每局有 2 次重骰機會，名牌上會顯示剩餘次數。</li>
+              <li>擲骰後、攻擊前可決定是否重骰；重骰會捨棄原來的點數，可以連續用完 2 次。</li>
+              <li>PVE 電腦擲到 1～2 點時，若還有次數會自動重骰；3 點以上保留。<strong>賭徒與殭屍王</strong>由電腦操作時，擲到 1～3 點都會自動重骰。</li>
+            </ul>
+          </details>
+          <details class="rules-group">
+            <summary>🛡️ HP 與 SD（護盾）</summary>
+            <ul>
+              <li>SD 以藍色條顯示，滿格代表 10 點；超過 10 點時條維持全滿，數字照實顯示。</li>
+              <li>SD 可以一直疊加，受到傷害時先扣 SD，再扣 HP。</li>
+            </ul>
+          </details>
+          <details class="rules-group">
+            <summary>✨ 免傷與減傷</summary>
+            <ul>
+              <li>免傷優先於減傷；免傷成功時，該次骰子傷害、火槍、灼燒、眩暈、毒箭、煙霧箭與出老千都不生效（弓箭護體、歐皇上身等自身技能仍會啟動）。</li>
+              <li>減傷後傷害四捨五入，最低 1 點。</li>
+              <li>冰盾、弓箭護體減傷、隱形、無敵、反甲持續到下一次敵方攻擊判定後消失；若敵方被眩暈而沒有攻擊，會保留到下一次實際攻擊。煙霧的命中率降低同樣保留到下一次實際攻擊。</li>
+            </ul>
+          </details>
+          <details class="rules-group">
+            <summary>🔥 狀態效果</summary>
+            <ul>
+              <li><strong>灼燒</strong>：在受害者回合開始時造成 1 點傷害，持續 5 回合；重新施加時刷新為 5 回合，不疊加。坦克先獲得回合 SD，再結算灼燒。刺客天生麗質免疫火槍與灼燒。</li>
+              <li><strong>眩暈</strong>：眩暈回合不能擲骰，但仍會結算坦克 SD、灼燒、中毒與弓箭護體。</li>
+              <li><strong>中毒（毒箭）</strong>：在受害者回合開始時造成 2 點傷害、無視 SD，持續 2 回合；重新施加刷新為 2 回合，不疊加。刺客天生麗質免疫毒箭。</li>
+              <li><strong>煙霧</strong>：下一次攻擊命中率 -10% 或 -30%，落空時整次攻擊的技能與傷害都不生效；取較高值，不疊加。</li>
+              <li><strong>弓箭護體</strong>：擲 6 點後從自己下一回合開始連續 2 回合，每回合開始 +5 SD、回復 10 HP（不超過上限）並獲得 20% 減傷；重複施放刷新為 2 回合。</li>
+              <li><strong>反甲</strong>：反彈減傷後實際造成的傷害 50%，包含被 SD 吸收的部分；反彈傷害四捨五入。</li>
+              <li><strong>歐皇上身（賭徒）</strong>：擲 6 點後，之後自己 3 個回合每次擲骰（含重骰）額外 +10% 機率直接變成 6 點，可疊加（兩層 +20%、三層 +30%）；每層各自倒數，名牌顯示層數與剩餘回合。被眩暈跳過的回合也照常倒數。</li>
+            </ul>
+          </details>
+          <details class="rules-group">
+            <summary>☠ 毒圈</summary>
+            <ul>
+              <li><strong>第 4 回合</strong>開始出現毒圈警告；<strong>第 5 回合結束</strong>（雙方都行動完）毒圈開始扣血，雙方各扣 <strong>1 HP</strong>，之後每回合倍增：2 → 4 → 8 → 16 → 32…</li>
+              <li>毒圈傷害<strong>逐滴慢慢扣</strong>，雙方同時一滴一滴往下跳；無視 SD 護盾、免傷、減傷，直接扣 HP。<strong>刺客天生麗質不免疫毒圈</strong>：刺客與其他職業一樣照常逐滴扣血，雙方同時結算、血少者先倒下。</li>
+              <li>一方先歸零時毒圈<strong>立即停止</strong>，剩餘毒傷不再扣，另一方獲勝（例：16 HP 對 20 HP、毒傷 32，16 的先倒下，20 的剩 4 HP 獲勝）。雙方 HP 完全相同、同時歸零才平手。</li>
+              <li><strong>殭屍</strong>在毒圈中歸零復活（HP 變 10）後，該回合毒圈立即停止，剩餘毒傷不扣，下一回合結束再照倍增數列扣。</li>
+            </ul>
+          </details>
+          <details class="rules-group">
+            <summary>🏹 弓箭手・命中要害</summary>
+            <ul>
+              <li><strong>HP 70</strong>，傷害依點數為 3／5／7／9／11／13。</li>
+              <li><strong>唯一被動「命中要害」</strong>：每次攻擊 <strong>20% 機率傷害 200%</strong>、<strong>10% 機率傷害 300%</strong>，其餘 70% 為正常傷害。</li>
+              <li>擲 <strong>1、2 點</strong>無技能；擲 <strong>3 點「毒箭」</strong>：敵方中毒，每回合造成 2 滴毒傷害、無視 SD，持續 2 回合（刺客免疫）。</li>
+              <li>擲 <strong>4 點「煙霧箭」</strong>：下回合敵方命中率 -10%；擲 <strong>5 點「煙霧箭」</strong>：下回合敵方命中率 -30%。落空時整次攻擊都不生效。</li>
+              <li>擲 <strong>6 點「弓箭護體」</strong>：從自己下一回合開始連續 2 回合，每回合加 5 SD、回復 10 HP 且減傷 20%。</li>
+              <li>攻擊被免傷時毒箭與煙霧箭不生效；弓箭護體是自身技能，照常啟動。</li>
+            </ul>
+          </details>
+          <details class="rules-group">
+            <summary>🎩 賭徒・賭性堅強</summary>
+            <ul>
+              <li><strong>HP 90</strong>，傷害依點數為 2／3／4／5／7／20。</li>
+              <li><strong>唯一被動「賭性堅強」</strong>：每回合開始<strong>必定（100%）拿到一次重骰機會</strong>，可以累積，名牌會顯示重骰次數（第一回合也獲得）。</li>
+              <li>擲 <strong>1 點</strong>無技能；擲 <strong>2～5 點「出老千」</strong>：攻擊命中後敵方<strong>額外直接 -5 HP</strong>（無視 SD；<strong>刺客天生麗質免疫出老千</strong>，不扣血，但賭徒仍可能被發現），但有機率被發現、自身直接 -5 HP，被發現機率依點數為 <strong>50%／20%／5%／1%</strong>。</li>
+              <li>出老千與被發現的 -5 HP 都是固定值，不受鑽石擂台、困難強化與闖關傷害BUFF加成；<strong>只有無盡模式的傷害卡會放大出老千</strong>（自己造成的任何傷害都增加，被發現的自身 -5 不放大）。殭屍被出老千扣到歸零照常復活。</li>
+              <li>攻擊<strong>落空</strong>（煙霧、破土迷霧、煙霧擂台）或被<strong>免傷</strong>時，出老千不生效，也不會被發現；敵方已被骰子傷害擊倒時，出老千不再結算。</li>
+              <li>擲 <strong>6 點「歐皇上身」</strong>：之後自己 3 個回合，每次擲骰（含重骰）額外 +10% 機率直接變成 6 點，可疊加；攻擊被免傷時照常啟動，落空時不啟動。</li>
+            </ul>
+          </details>
+          <details class="rules-group">
+            <summary>🪄 魔術師・替身</summary>
+            <ul>
+              <li><strong>HP 50</strong>，傷害依點數為 3／5／7／9／11／13。</li>
+              <li><strong>唯一被動「替身」</strong>：替身 <strong>HP 100</strong>，名牌與舞台幻影會顯示替身剩餘 HP。敵方每次攻擊（未落空時）有 <strong>50% 機率整次打到替身上</strong>：骰子傷害扣替身 HP，火槍、眩暈、毒箭、煙霧箭、破土迷霧、出老千等技能效果都不作用於本體，本體的減傷／減傷BUFF也不消耗。替身 HP 歸零後消失（多出來的傷害不會打到本體），之後攻擊全部打本體。</li>
+              <li>毒圈、毒霧擂台、閃電擂台等<strong>環境傷害直接扣本體</strong>，替身擋不住；灼燒、中毒的回合結算與反甲也扣本體。鑽石擂台與困難強化的 HP 加成只加本體，替身維持 100 HP。</li>
+              <li><strong>無盡模式例外</strong>：玩家魔術師<strong>整輪只能用兩次替身</strong>——每關開始才召喚（扣 1 次）、沒被打爆帶著剩餘 HP 跨關不回滿、被打爆下一關才召喚第二個、兩次用完不再有替身，詳見「∞ 無盡模式」。PVP、PVE、闖關不受影響。</li>
+              <li>擲 <strong>1～3 點</strong>無技能；擲 <strong>4 點「帽子戲法」</strong>：敵方下一次攻擊有 <strong>30% 機率點數傷害打到自己</strong>（先扣攻擊者自己的 SD，不吃魔術師的減傷；技能效果照常作用於魔術師）。帽子戲法先判定，沒觸發才再判定替身；敵方落空（煙霧等）時帽子戲法與替身判定都保留。</li>
+              <li>擲 <strong>5 點「黃金骰子」</strong>：下回合自己擲骰時骰子變<strong>黃金造型</strong>，依最終點數回復 HP <strong>1／1／3／5／7／10</strong>（回復不超過上限）。</li>
+              <li>擲 <strong>6 點「彩虹骰子」</strong>：下回合骰子變<strong>彩虹造型</strong>，依最終點數 <strong>+SD 2／4／6／8／10／15</strong> 且<strong>減傷 10%／20%／30%／40%／50%／60%</strong>，減傷持續到下一次真正打到本體的敵方攻擊判定。</li>
+              <li>黃金／彩虹骰子在擲骰當下依點數觸發（重骰依最終保留點數），攻擊落空或被免傷也照常觸發；被眩暈跳過回合時保留到下一次擲骰。帽子戲法、黃金骰子、彩虹骰子是自身技能，攻擊被免傷時照常啟動，落空時不啟動。</li>
+            </ul>
+          </details>
+          <details class="rules-group">
+            <summary>⚔️ 職業特殊判定</summary>
+            <ul>
+              <li><strong>刺客・天生麗質</strong>：<strong>只受到點數傷害與毒圈傷害，其餘全部免疫</strong>，包含火槍、灼燒、毒箭、反甲、賭徒出老千、毒霧擂台與閃電擂台；<strong>毒圈不免疫，照常逐滴扣血</strong>。帽子戲法反彈的是點數傷害，刺客照樣承受。</li>
+              <li><strong>殭屍・終極狂怒</strong>：HP 歸零時復活一次，HP 變為 10，骰子傷害變為 2 倍，棺材重擊不再造成眩暈。</li>
+            </ul>
+          </details>
+        </div>
+        </section>
+      </div>
+    </div>
+
+    <section id="pvp-setup" hidden aria-label="PVP 對戰設定">
+      <button id="pvp-setup-back" class="back-btn" type="button">← 回主選單</button>
+      <h2 class="screen-title">PVP 雙人對戰</h2>
+      <p class="screen-subtitle">P1、P2 用同一台裝置輪流操作；先選自己選角，或用抽獎機隨機決定角色。</p>
+
+      <h3 class="setup-heading">角色決定方式</h3>
+      <div class="setup-grid" role="group" aria-label="選角或隨機角色">
+        <button class="setup-option" type="button" data-pvp-style="choose">
+          <span class="setup-icon">⚔️</span>
+          <strong>選角對戰</strong>
+          <span>玩家自己選擇要使用的角色</span>
+        </button>
+        <button class="setup-option" type="button" data-pvp-style="random">
+          <span class="setup-icon">🎰</span>
+          <strong>隨機角色對戰</strong>
+          <span>用抽獎機隨機抽出自己的角色</span>
+        </button>
+      </div>
+
+      <button id="pvp-next-btn" class="primary" type="button">下一步</button>
+    </section>
+
+    <section id="lottery" hidden aria-label="隨機角色抽獎機">
+      <button id="lottery-back" class="back-btn" type="button">← 回 PVP 設定</button>
+      <h2 class="screen-title">隨機角色對戰</h2>
+      <p class="screen-subtitle">按「開始對戰」後，P1、P2 兩台抽獎機會自動同時抽角色，抽完直接開打。</p>
+      <div class="lottery-grid">
+        <article class="lottery-card" id="lottery-card-0">
+          <h3>P1 抽獎機</h3>
+          <div class="lottery-machine">
+            <div class="lottery-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="lottery-window">
+              <div id="lottery-0-art" class="lottery-art">?</div>
+              <strong id="lottery-0-name">等待開始</strong>
+            </div>
+            <div class="lottery-lever" aria-hidden="true"><span></span></div>
+          </div>
+        </article>
+        <article class="lottery-card" id="lottery-card-1">
+          <h3>P2 抽獎機</h3>
+          <div class="lottery-machine">
+            <div class="lottery-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="lottery-window">
+              <div id="lottery-1-art" class="lottery-art">?</div>
+              <strong id="lottery-1-name">等待開始</strong>
+            </div>
+            <div class="lottery-lever" aria-hidden="true"><span></span></div>
+          </div>
+        </article>
+      </div>
+      <div class="lottery-actions">
+        <button id="lottery-start-btn" class="primary" type="button">開始對戰</button>
+      </div>
+    </section>
+
+    <section id="adventure" hidden aria-label="闖關模式">
+      <button id="adventure-back" class="back-btn" type="button">← 回主選單</button>
+      <h2 class="screen-title">闖關模式</h2>
+      <p id="adventure-subtitle" class="screen-subtitle">隨機闖關：按「開始闖關」後抽獎機會自動抽你的職業、整輪固定不換；連打三關，每關結束血量重置、滿血進下一關，重骰每關重置 2 次，丟硬幣決定先攻，毒圈照常；每回合開始 BUFF 二選一，傷害BUFF整輪累積。</p>
+
+      <h3 class="setup-heading">角色決定方式</h3>
+      <div class="setup-grid adventure-style-grid" role="group" aria-label="選角闖關或隨機闖關">
+        <button class="setup-option" type="button" data-adventure-style="choose">
+          <span class="setup-icon">⚔️</span>
+          <strong>選角闖關</strong>
+          <span>自己挑一個職業，整輪固定使用</span>
+        </button>
+        <button class="setup-option" type="button" data-adventure-style="random">
+          <span class="setup-icon">🎰</span>
+          <strong>隨機闖關</strong>
+          <span>按開始後用抽獎機自動抽職業</span>
+        </button>
+      </div>
+
+      <div id="adventure-choose-panel" hidden>
+        <h3 class="setup-heading">選擇你的職業</h3>
+        <div id="adventure-class-list" class="adventure-class-list"></div>
+        <p class="adventure-choose-note">殭屍王是第三關 Boss，不能選。</p>
+      </div>
+
+      <article class="lottery-card adventure-draw" id="adventure-card">
+        <h3>你的職業抽獎機</h3>
+        <div class="lottery-machine">
+          <div class="lottery-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="lottery-window">
+            <div id="adventure-art" class="lottery-art">?</div>
+            <strong id="adventure-name">等待開始</strong>
+          </div>
+          <div class="lottery-lever" aria-hidden="true"><span></span></div>
+        </div>
+      </article>
+      <button id="adventure-start-btn" class="primary" type="button">開始闖關・自動抽職業</button>
+
+      <div class="adventure-stages">
+        <article class="stage-card">
+          <span class="stage-num">第一關</span>
+          <h3>簡單</h3>
+          <p>敵方隨機職業，丟硬幣決定先攻，其他都是正常強度。</p>
+        </article>
+        <article class="stage-card stage-hard">
+          <span class="stage-num">第二關</span>
+          <h3>困難</h3>
+          <p>敵方隨機職業，丟硬幣決定先攻；敵方所有傷害 +10%、HP +10%、獲得 SD +50%（四捨五入）。</p>
+        </article>
+        <article class="stage-card stage-nightmare">
+          <span class="stage-num">第三關</span>
+          <h3>夢魘・殭屍王</h3>
+          <p>專屬 Boss 殭屍王 HP 120：被動「重蹈覆轍」每回合 50% 機率拿到一次重骰，2～5 點「屍變」回復 2～5 HP，6 點「破土迷霧」讓你命中率 -60% 持續二回合。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="endless" hidden aria-label="無盡模式">
+      <button id="endless-back" class="back-btn" type="button">← 回主選單</button>
+      <h2 class="screen-title">∞ 無盡模式</h2>
+      <p id="endless-subtitle" class="screen-subtitle">自選角色：挑一個職業整輪固定使用（殭屍王不能選）；敵方每關隨機職業、下一關 HP／傷害各 +20%（第 1 關 -50%、第 2 關 -30%、第 3 關 -10%、第 4 關 +10%），每回合三選一張永久疊加的強化卡，過關自動進下一關，HP 與 SD 跨關保留，看你能撐到第幾關！</p>
+      <div class="endless-best-wrap"><span id="endless-best" class="endless-best">🏆 最高紀錄：尚無紀錄</span></div>
+
+      <h3 class="setup-heading">角色決定方式</h3>
+      <div class="setup-grid adventure-style-grid" role="group" aria-label="自選角色或隨機角色">
+        <button class="setup-option" type="button" data-endless-style="choose">
+          <span class="setup-icon">⚔️</span>
+          <strong>自選角色</strong>
+          <span>自己挑一個職業，整輪固定使用</span>
+        </button>
+        <button class="setup-option" type="button" data-endless-style="random">
+          <span class="setup-icon">🎰</span>
+          <strong>隨機角色</strong>
+          <span>按開始後用抽獎機自動抽職業</span>
+        </button>
+      </div>
+
+      <div id="endless-choose-panel" hidden>
+        <h3 class="setup-heading">選擇你的職業</h3>
+        <div id="endless-class-list" class="adventure-class-list"></div>
+        <p class="adventure-choose-note">殭屍王是闖關 Boss，不能選；敵方每關隨機七職業。</p>
+      </div>
+
+      <article class="lottery-card adventure-draw" id="endless-card">
+        <h3>你的職業抽獎機</h3>
+        <div class="lottery-machine">
+          <div class="lottery-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="lottery-window">
+            <div id="endless-art" class="lottery-art">?</div>
+            <strong id="endless-name">等待開始</strong>
+          </div>
+          <div class="lottery-lever" aria-hidden="true"><span></span></div>
+        </div>
+      </article>
+      <button id="endless-start-btn" class="primary" type="button">開始無盡挑戰</button>
+
+      <div class="adventure-stages">
+        <article class="stage-card">
+          <span class="stage-num">敵方越來越強</span>
+          <h3>下一關 HP／傷害 +20%</h3>
+          <p>第 1 關敵方 HP -50%／傷害 -50%，第 2 關 -30%／-30%，第 3 關 -10%／-10%，第 4 關起 +10%、+30%、+50% 無上限。</p>
+        </article>
+        <article class="stage-card stage-hard">
+          <span class="stage-num">每回合三選一</span>
+          <h3>永久疊加強化</h3>
+          <p>三張卡各自獨立抽、選一張套用：HP上限／傷害／+HP／+SD 各 25%，等級灰→藍→紫→金→鑽石→彩虹，鑽石與彩虹卡有閃光特效。過關自動進下一關。</p>
+        </article>
+        <article class="stage-card stage-nightmare">
+          <span class="stage-num">跨關保留</span>
+          <h3>HP／SD 不重置</h3>
+          <p>血量、護盾與抽到的加成全部帶進下一關；重骰每關重置 2 次，擂台、硬幣先攻、毒圈照常。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="selection" hidden aria-label="選擇職業">
+      <button id="selection-back" class="back-btn" type="button">← 回主選單</button>
+      <h2 id="selection-title" class="screen-title">PVP 雙人對戰</h2>
+      <p id="selection-subtitle" class="screen-subtitle">P1 與 P2 各自選擇一個職業。</p>
+      <div class="select-grid">
+        <div>
+          <h2 id="select-title-p1">P1 選擇職業</h2>
+          <div id="select-p1" class="class-list"></div>
+        </div>
+        <div>
+          <h2 id="select-title-p2">P2 選擇職業</h2>
+          <div id="select-p2" class="class-list"></div>
+        </div>
+      </div>
+      <article id="pve-draw" class="lottery-card pve-draw" hidden aria-live="polite">
+        <h3>你的隨機角色抽獎機</h3>
+        <div class="lottery-machine">
+          <div class="lottery-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="lottery-window">
+            <div id="pve-draw-art" class="lottery-art">?</div>
+            <strong id="pve-draw-name">等待開始</strong>
+          </div>
+          <div class="lottery-lever" aria-hidden="true"><span></span></div>
+        </div>
+        <p id="pve-draw-vs" class="pve-draw-vs"></p>
+      </article>
+      <button id="start-btn" class="primary" type="button">開始對戰</button>
+    </section>
+
+    <section id="class-guide" hidden aria-label="職業說明">
+      <button id="guide-back" class="back-btn" type="button">← 回主選單</button>
+      <h2 class="screen-title">職業說明</h2>
+      <p class="screen-subtitle">點選職業，查看 HP、被動與每一點骰子的傷害和技能。</p>
+      <div id="guide-tabs" class="guide-tabs"></div>
+      <article id="guide-detail" class="guide-detail"></article>
+    </section>
+
+    <section id="battle" hidden aria-label="對戰區">
+      <div id="arena" class="arena" aria-label="對戰舞台">
+        <div class="arena-sky"></div>
+        <div class="arena-mountains"></div>
+        <div class="arena-particles" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div id="poison-fog" class="poison-fog" aria-hidden="true"></div>
+        <div id="round-badge" class="round-badge" aria-live="polite"><span id="round-text">第 1 回合</span><span id="round-poison"></span></div>
+        <div id="arena-tag" class="arena-tag" aria-live="polite">🏟️ 經典擂台</div>
+        <div id="endless-hud" class="endless-hud" hidden aria-live="polite"></div>
+
+        <div id="plate-1" class="battle-plate plate-p2"></div>
+        <div id="fighter-1" class="fighter fighter-p2">
+          <div class="platform"></div>
+          <div class="character"></div>
+          <div class="status-fx"></div>
+        </div>
+
+        <div id="plate-0" class="battle-plate plate-p1"></div>
+        <div id="fighter-0" class="fighter fighter-p1">
+          <div class="platform"></div>
+          <div class="character"></div>
+          <div class="status-fx"></div>
+        </div>
+
+        <div id="battle-controls" class="battle-controls">
+          <button id="dice" class="dice" type="button" aria-label="骰子，點一下也可以擲骰">
+            <span id="dice-cube" class="dice-cube"></span>
+            <span class="dice-shadow"></span>
+          </button>
+          <button id="roll-btn" class="roll-btn" type="button">擲骰</button>
+          <div id="reroll-panel" class="reroll-panel" hidden>
+            <p id="reroll-text">要重骰嗎？</p>
+            <div class="reroll-actions">
+              <button id="keep-roll-btn" class="keep-roll-btn" type="button">保留</button>
+              <button id="reroll-btn" class="reroll-btn" type="button">重骰</button>
+            </div>
+          </div>
+        </div>
+
+
+        <div id="coin-toss" class="coin-toss" hidden aria-live="polite">
+          <div class="coin-stage">
+            <p class="coin-title">丟硬幣決定先攻</p>
+            <div class="coin-scene" aria-hidden="true">
+              <div id="coin" class="coin">
+                <div class="coin-face coin-front"><span id="coin-front-label">P1</span><small id="coin-front-class"></small></div>
+                <div class="coin-face coin-back"><span id="coin-back-label">P2</span><small id="coin-back-class"></small></div>
+              </div>
+              <div class="coin-shadow"></div>
+            </div>
+            <p id="coin-result" class="coin-result"></p>
+          </div>
+        </div>
+
+        <div id="stage-intro" class="stage-overlay" hidden aria-live="polite">
+          <div id="stage-intro-panel" class="stage-panel">
+            <p id="stage-intro-kicker" class="stage-kicker">闖關模式</p>
+            <h2 id="stage-intro-title">第一關・簡單</h2>
+            <p id="stage-intro-text"></p>
+          </div>
+        </div>
+
+        <div id="stage-result" class="stage-overlay" hidden aria-live="polite">
+          <div id="stage-result-panel" class="stage-panel">
+            <p id="stage-result-kicker" class="stage-kicker">闖關模式</p>
+            <h2 id="stage-result-title"></h2>
+            <p id="stage-result-text"></p>
+            <div id="stage-result-actions" class="stage-actions"></div>
+          </div>
+        </div>
+
+        <div id="buff-choice" class="stage-overlay" hidden aria-live="polite">
+          <div class="stage-panel buff-panel">
+            <p id="buff-kicker" class="stage-kicker">闖關模式</p>
+            <h2 id="buff-title">選擇 BUFF</h2>
+            <p class="buff-sub">二選一：選一個強化，另一個消失。</p>
+            <div id="buff-cards" class="buff-cards"></div>
+          </div>
+        </div>
+
+        <div id="endless-card-choice" class="stage-overlay" hidden aria-live="polite">
+          <div class="stage-panel endless-card-panel">
+            <p id="endless-card-kicker" class="stage-kicker">無盡模式</p>
+            <h2 id="endless-card-title">選擇強化卡</h2>
+            <p class="buff-sub">三選一：選一張套用，另外兩張消失；永久疊加、整輪有效。</p>
+            <div id="endless-cards" class="endless-cards"></div>
+          </div>
+        </div>
+
+        <button id="gear-btn" class="gear-btn" type="button" aria-label="暫停與設定">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2A3.8 3.8 0 1 0 12 15.8 3.8 3.8 0 0 0 12 8.2Zm9 5.1-2.1.8a7.4 7.4 0 0 1-.7 1.7l.9 2-2.5 2.5-2-1a7.4 7.4 0 0 1-1.7.7l-.8 2.1H8.9L8.1 20a7.4 7.4 0 0 1-1.7-.7l-2 1-2.5-2.5.9-2a7.4 7.4 0 0 1-.7-1.7L0 13.3v-2.6l2.1-.8c.17-.6.4-1.16.7-1.7l-.9-2L4.4 3.7l2 1c.54-.3 1.1-.53 1.7-.7L8.9 2h6.2l.8 2.1c.6.17 1.16.4 1.7.7l2-1 2.5 2.5-.9 2c.3.54.53 1.1.7 1.7l2.1.8v2.6Z" transform="translate(1.5 1) scale(.88)"/></svg>
+        </button>
+
+        <div id="winner" class="winner" hidden></div>
+
+        <canvas id="fx-canvas" aria-hidden="true"></canvas>
+        <div id="speed-lines" class="speed-lines" aria-hidden="true"></div>
+        <div id="impact-flash" class="impact-flash" aria-hidden="true"></div>
+        <div id="cutin" class="cutin" aria-hidden="true">
+          <div class="cutin-art"></div>
+          <div class="cutin-text"><span></span><strong></strong></div>
+        </div>
+        <div id="skill-banner" class="skill-banner" aria-live="polite"></div>
+        <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+        <div id="pause-overlay" class="pause-overlay" hidden>
+          <div class="pause-panel" role="dialog" aria-label="暫停選單">
+            <h2 id="pause-title">暫停</h2>
+            <div class="volume-rows">
+              <div class="volume-row" data-volume-row="music">
+                <span class="volume-label">音樂</span>
+                <input class="volume-slider" type="range" min="0" max="100" step="1" value="80" data-volume="music" aria-label="音樂音量">
+                <span class="volume-value" data-volume-value="music">80%</span>
+                <button class="audio-toggle" type="button" data-audio-toggle="music" aria-pressed="true" aria-label="音樂開關">開</button>
+              </div>
+              <div class="volume-row" data-volume-row="sfx">
+                <span class="volume-label">音效</span>
+                <input class="volume-slider" type="range" min="0" max="100" step="1" value="80" data-volume="sfx" aria-label="音效音量">
+                <span class="volume-value" data-volume-value="sfx">80%</span>
+                <button class="audio-toggle" type="button" data-audio-toggle="sfx" aria-pressed="true" aria-label="音效開關">開</button>
+              </div>
+            </div>
+            <div class="speed-row" role="group" aria-label="戰鬥速度">
+              <span class="speed-label">戰鬥速度</span>
+              <div class="speed-options">
+                <button class="speed-btn" type="button" data-battle-speed="1" aria-pressed="true" aria-label="戰鬥速度 1 倍">1×</button>
+                <button class="speed-btn" type="button" data-battle-speed="1.5" aria-pressed="false" aria-label="戰鬥速度 1.5 倍">1.5×</button>
+                <button class="speed-btn" type="button" data-battle-speed="2" aria-pressed="false" aria-label="戰鬥速度 2 倍">2×</button>
+                <button class="speed-btn" type="button" data-battle-speed="3" aria-pressed="false" aria-label="戰鬥速度 3 倍">3×</button>
+              </div>
+            </div>
+            <div class="pause-actions">
+              <button id="resume-btn" class="pause-primary" type="button">繼續遊戲</button>
+              <button id="log-toggle-btn" type="button">戰鬥紀錄</button>
+              <button id="restart-btn" type="button">同職業重賽</button>
+              <button id="reselect-btn" type="button">重新選職業</button>
+              <button id="battle-menu-btn" type="button">回主選單</button>
+            </div>
+            <section id="log-box" class="log-box" hidden aria-label="戰鬥紀錄">
+              <h3>戰鬥紀錄</h3>
+              <ol id="log"></ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
